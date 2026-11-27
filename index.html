@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Callme</title><style>
+*{box-sizing:border-box}body{margin:0;background:#edf3ff;font-family:system-ui,Arial;color:#16213e}
+header{background:linear-gradient(130deg,#1648c7,#24a4df);color:white;padding:28px 20px;text-align:center}
+header h1{margin:0;font-size:30px}header p{margin:8px 0 0}.wrap{max-width:980px;margin:20px auto;padding:12px}
+.panel{background:white;border-radius:18px;padding:20px;box-shadow:0 8px 24px #16336614;margin-bottom:16px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button,button{border:0;border-radius:12px;padding:12px 16px;background:#2458d3;color:white;font-weight:700;cursor:pointer}
+.tabs button{background:#e8efff;color:#1b3c8d}.tabs button.active{background:#2458d3;color:white}
+select,input{padding:12px;border:1px solid #ccd6e8;border-radius:10px;width:100%;margin:6px 0 12px;font:inherit}
+.number{font-size:28px;font-weight:800;color:#1555c9}.muted{color:#64738e}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.dial{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px}.dial button{font-size:20px;background:#f0f4ff;color:#153a93;padding:18px}
+.messages{background:#f3f7ff;padding:14px;border-radius:12px;min-height:160px}.bubble{background:#dce8ff;border-radius:14px;padding:10px;margin:8px 0;max-width:80%}.bubble.me{margin-left:auto;background:#2458d3;color:white}
+.hidden{display:none}.notice{background:#fff4d6;border-radius:12px;padding:12px;color:#705016}
+footer{text-align:center;color:#66738b;padding:20px}
+</style></head><body>
+<header><h1>📞 Callme</h1><p>Números de Estados Unidos 🇺🇸 y Canadá 🇨🇦</p></header>
+<div class="wrap">
+<section class="panel" id="welcome"><h2>Crear cuenta</h2><p>Registro disponible desde cualquier país.</p><label>Correo electrónico</label><input type="email" placeholder="tu@email.com"><label>Contraseña</label><input type="password" placeholder="Contraseña"><button onclick="demo()">Crear cuenta (demo)</button><p class="muted">Prototipo visual: el registro no guarda ni verifica datos todavía.</p></section>
+<section class="panel hidden" id="app"><div class="grid"><div><h2>Tu número</h2><div class="number" id="num">+1 (202) 555-0184</div><p id="days">90 días restantes</p><p class="muted">Número de demostración, no activo en una red telefónica.</p></div><div><h3>Seleccionar número</h3><select id="country"><option>🇺🇸 Estados Unidos</option><option>🇨🇦 Canadá</option></select><select id="area"><option>202 — Washington, DC</option><option>212 — Nueva York</option><option>305 — Miami</option><option>416 — Toronto</option><option>604 — Vancouver</option><option>514 — Montreal</option></select><button onclick="pick()">Elegir número (demo)</button><button onclick="renew()" style="background:#15966b;margin-left:5px">Solicitar otro</button></div></div>
+<hr><div class="tabs"><button class="active" onclick="tab('call',this)">📞 Llamadas</button><button onclick="tab('sms',this)">💬 Mensajes</button><button onclick="tab('history',this)">🕓 Historial</button></div>
+<div id="call" class="panel"><h3>Teclado</h3><input id="dialed" placeholder="Número a llamar"><div class="dial"><button onclick="add('1')">1</button><button onclick="add('2')">2</button><button onclick="add('3')">3</button><button onclick="add('4')">4</button><button onclick="add('5')">5</button><button onclick="add('6')">6</button><button onclick="add('7')">7</button><button onclick="add('8')">8</button><button onclick="add('9')">9</button><button onclick="add('*')">*</button><button onclick="add('0')">0</button><button onclick="add('#')">#</button></div><p><button onclick="callDemo()">📞 Llamar (demo)</button></p><p class="muted">Las llamadas reales requieren conexión a un proveedor VoIP.</p></div>
+<div id="sms" class="panel hidden"><h3>Mensajes SMS</h3><div class="messages" id="msgs"><p class="muted">Todavía no hay mensajes de demostración.</p></div><input id="recipient" placeholder="Número de destinatario"><input id="message" placeholder="Escribe un mensaje"><button onclick="send()">Enviar (demo)</button></div>
+<div id="history" class="panel hidden"><h3>Historial</h3><div id="hist" class="muted">Sin actividad.</div></div>
+<div class="notice">Los números se reservan durante 90 días en el modelo previsto. El prototipo no asigna números reales ni transmite llamadas/SMS.</div></section>
+</div><footer>Callme • Prototipo</footer>
+<script>
+let expiry=Date.now()+90*86400000;function demo(){document.getElementById('welcome').classList.add('hidden');document.getElementById('app').classList.remove('hidden')}
+function tab(id,b){['call','sms','history'].forEach(x=>document.getElementById(x).classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+function add(x){document.getElementById('dialed').value+=x}
+function pick(){let c=document.getElementById('country').value,a=document.getElementById('area').value.split(' — ')[0];let n='+'+(c.includes('Canadá')?'1':'1')+' ('+a+') '+Math.floor(200+Math.random()*700)+'-'+Math.floor(1000+Math.random()*9000);document.getElementById('num').textContent=n;expiry=Date.now()+90*86400000;update()}
+function renew(){pick();document.getElementById('hist').innerHTML='Nuevo número de demostración solicitado. <br>'+new Date().toLocaleString()}
+function update(){let d=Math.ceil((expiry-Date.now())/86400000);document.getElementById('days').textContent=d+' días restantes (demo)'}
+function callDemo(){let v=document.getElementById('dialed').value;document.getElementById('hist').innerHTML='Llamada de demostración a '+v+' — no conectada';}
+function send(){let v=document.getElementById('message').value;if(!v)return;let m=document.getElementById('msgs');if(m.querySelector('.muted'))m.innerHTML='';m.innerHTML+='<div class="bubble me">'+v+'</div>';document.getElementById('message').value='';document.getElementById('hist').innerHTML='SMS de demostración enviado (no transmitido).'}
+update();
+</script></body></html>
